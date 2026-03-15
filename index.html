@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>餐廳智慧採購與銷售分析儀表板</title>
+    <meta name="description" content="整合流量預測、客群分析、智慧採購、庫存引導四大指標的餐廳數據分析平台" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700;900&family=Inter:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo-icon">🍽️</div>
+            <div class="logo-text">
+                <span class="logo-main">SmartDine</span>
+                <span class="logo-sub">Analytics</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-item active" data-section="overview">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">總覽</span>
+            </a>
+            <a href="#indicator1" class="nav-item" data-section="indicator1">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label">指標一：流量預測</span>
+            </a>
+            <a href="#indicator2" class="nav-item" data-section="indicator2">
+                <span class="nav-icon">👥</span>
+                <span class="nav-label">指標二：客群潛力</span>
+            </a>
+            <a href="#indicator3" class="nav-item" data-section="indicator3">
+                <span class="nav-icon">🛒</span>
+                <span class="nav-label">指標三：智慧採購</span>
+            </a>
+            <a href="#indicator4" class="nav-item" data-section="indicator4">
+                <span class="nav-icon">🔥</span>
+                <span class="nav-label">指標四：庫存引導</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="data-range">資料範圍</div>
+            <div class="data-range-val">2026-12-04 ～ 2026-12-19</div>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" id="sidebarToggle" title="切換側欄">☰</button>
+                <div class="topbar-title">餐廳智慧採購與銷售分析儀表板</div>
+            </div>
+            <div class="topbar-right">
+                <button class="filter-toggle-btn" id="filterToggleBtn">
+                    <span>⚙️</span> 測欄位篩選器
+                    <span class="filter-badge" id="filterBadge">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ===== FILTER PANEL ===== -->
+        <div class="filter-panel" id="filterPanel">
+            <div class="filter-panel-inner">
+                <div class="filter-panel-header">
+                    <h2 class="filter-title">🔬 測欄位篩選器</h2>
+                    <p class="filter-desc">選擇篩選條件，即時更新所有圖表</p>
+                    <button class="filter-close-btn" id="filterCloseBtn">✕</button>
+                </div>
+
+                <div class="filter-grid">
+
+                    <!-- 顧客標籤 -->
+                    <div class="filter-group">
+                        <div class="filter-group-title">
+                            <span class="filter-group-icon">👤</span> 顧客類別標籤
+                        </div>
+                        <div class="filter-options" id="segmentFilter">
+                            <label class="filter-option">
+                                <input type="checkbox" value="紀念日" checked />
+                                <span class="filter-chip seg-anniversary">紀念日</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" value="商務宴請" checked />
+                                <span class="filter-chip seg-business">商務宴請</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" value="一般聚餐" checked />
+                                <span class="filter-chip seg-general">一般聚餐</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" value="慶生" checked />
+                                <span class="filter-chip seg-birthday">慶生</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 天氣條件 -->
+                    <div class="filter-group">
+                        <div class="filter-group-title">
+                            <span class="filter-group-icon">🌤️</span> 天氣條件
+                        </div>
+                        <div class="filter-options" id="weatherFilter">
+                            <label class="filter-option">
+                                <input type="checkbox" value="晴天" checked />
+                                <span class="filter-chip weather-sunny">☀️ 晴天</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" value="陰天" checked />
+                                <span class="filter-chip weather-cloudy">⛅ 陰天</span>
+                            </label>
+                            <label class="filter-option">
+                                <input type="checkbox" value="大雨" checked />
+                                <span class="filter-chip weather-rainy">🌧️ 大雨</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- 星期 -->
+                    <div class="filter-group">
+                        <div class="filter-group-title">
+                            <span class="filter-group-icon">📅</span> 星期
+                        </div>
+                        <div class="filter-options" id="dayFilter">
+                            <label class="filter-option"><input type="checkbox" value="週一" checked /><span
+                                    class="filter-chip day-chip">週一</span></label>
+                            <label class="filter-option"><input type="checkbox" value="週二" checked /><span
+                                    class="filter-chip day-chip">週二</span></label>
+                            <label class="filter-option"><input type="checkbox" value="週三" checked /><span
+                                    class="filter-chip day-chip">週三</span></label>
+                            <label class="filter-option"><input type="checkbox" value="週四" checked /><span
+                                    class="filter-chip day-chip">週四</span></label>
+                            <label class="filter-option"><input type="checkbox" value="週五" checked /><span
+                                    class="filter-chip day-chip">週五</span></label>
+                            <label class="filter-option"><input type="checkbox" value="週六" checked /><span
+                                    class="filter-chip day-chip">週六</span></label>
+                            <label class="filter-option"><input type="checkbox" value="週日" checked /><span
+                                    class="filter-chip day-chip">週日</span></label>
+                        </div>
+                    </div>
+
+                    <!-- 預約人數範圍 -->
+                    <div class="filter-group">
+                        <div class="filter-group-title">
+                            <span class="filter-group-icon">👨‍👩‍👧‍👦</span> 預約人數範圍
+                        </div>
+                        <div class="range-filter">
+                            <div class="range-row">
+                                <label>最小人數：<span id="guestMinVal">2</span> 人</label>
+                                <input type="range" id="guestMin" min="2" max="8" value="2" step="1" />
+                            </div>
+                            <div class="range-row">
+                                <label>最大人數：<span id="guestMaxVal">8</span> 人</label>
+                                <input type="range" id="guestMax" min="2" max="8" value="8" step="1" />
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="filter-actions">
+                    <button class="btn-reset" id="filterReset">🔄 重設篩選</button>
+                    <button class="btn-apply" id="filterApply">✅ 套用篩選</button>
+                </div>
+
+                <!-- Summary -->
+                <div class="filter-summary" id="filterSummary">
+                    篩選後共 <strong id="filteredCount">50</strong> 筆訂位資料
+                </div>
+
+            </div>
+        </div>
+        <div class="filter-overlay" id="filterOverlay"></div>
+
+        <!-- ===== PAGE CONTENT ===== -->
+        <div class="page-content" id="pageContent">
+
+            <!-- OVERVIEW KPI CARDS -->
+            <section class="section" id="overview">
+                <div class="section-header">
+                    <div>
+                        <h1 class="section-title">📊 數據總覽</h1>
+                        <p class="section-subtitle">餐廳智慧採購與銷售分析 — 關鍵績效指標一覽</p>
+                    </div>
+                </div>
+
+                <div class="kpi-grid">
+                    <div class="kpi-card kpi-blue">
+                        <div class="kpi-icon">📋</div>
+                        <div class="kpi-info">
+                            <div class="kpi-label">總訂位筆數</div>
+                            <div class="kpi-value" id="kpiTotal">50</div>
+                            <div class="kpi-sub">筆預約記錄</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-purple">
+                        <div class="kpi-icon">👥</div>
+                        <div class="kpi-info">
+                            <div class="kpi-label">總預約人數</div>
+                            <div class="kpi-value" id="kpiGuests">—</div>
+                            <div class="kpi-sub">預約賓客</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-amber">
+                        <div class="kpi-icon">🥩</div>
+                        <div class="kpi-info">
+                            <div class="kpi-label">和牛平均加點率</div>
+                            <div class="kpi-value" id="kpiWagyu">—</div>
+                            <div class="kpi-sub">整體平均</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-green">
+                        <div class="kpi-icon">🍄</div>
+                        <div class="kpi-info">
+                            <div class="kpi-label">松露平均加點率</div>
+                            <div class="kpi-value" id="kpiTruffle">—</div>
+                            <div class="kpi-sub">整體平均</div>
+                        </div>
+                    </div>
+                    <div class="kpi-card kpi-red">
+                        <div class="kpi-icon">🌧️</div>
+                        <div class="kpi-info">
+                            <div class="kpi-label">大雨 No-show 率</div>
+                            <div class="kpi-value" id="kpiNoshow">30%</div>
+                            <div class="kpi-sub">預估取消比例</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Framework tree -->
+                <div class="framework-card">
+                    <h2 class="framework-title">🏗️ 分析架構總覽</h2>
+                    <div class="framework-tree">
+                        <div class="tree-root">餐廳智慧採購與銷售分析</div>
+                        <div class="tree-branches">
+                            <div class="tree-branch branch-1d">
+                                <div class="branch-label">一、單維度分析</div>
+                                <div class="tree-leaves">
+                                    <span class="leaf">顧客類別標籤 → 客群比例</span>
+                                    <span class="leaf">每週/每月 → 季節性趨勢</span>
+                                    <span class="leaf">預約人數 → 底數統計</span>
+                                    <span class="leaf">歷史加點率 → 食材受歡迎度</span>
+                                </div>
+                            </div>
+                            <div class="tree-branch branch-2d">
+                                <div class="branch-label">二、雙維度分析</div>
+                                <div class="tree-leaves">
+                                    <span class="leaf">月份 × 預約人數</span>
+                                    <span class="leaf">客群 × 加點率</span>
+                                    <span class="leaf">外部因子 × 預約人數</span>
+                                    <span class="leaf">客群 × 桌規模</span>
+                                </div>
+                            </div>
+                            <div class="tree-branch branch-3d">
+                                <div class="branch-label">三、多維度分析</div>
+                                <div class="tree-leaves">
+                                    <span class="leaf">月份 × 客群 × 加點率 → 採購預測</span>
+                                    <span class="leaf">外部因子 × 庫存 × 客群 → 銷售引導</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== INDICATOR 1 ===== -->
+            <section class="section" id="indicator1">
+                <div class="section-header">
+                    <div>
+                        <div class="indicator-badge badge-blue">指標一</div>
+                        <h2 class="section-title">📈 流量與實際報到預測指標</h2>
+                        <p class="section-subtitle">Traffic &amp; Attendance Forecasting</p>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">💡</div>
+                    <div class="insight-content">
+                        <h3>核心問題：到底會有多少人『真正』走進餐廳？</h3>
+                        <p>本指標結合<strong>時間序列分析</strong>與<strong>迴歸分析</strong>，不僅追蹤系統中的訂位數，更透過天氣、補班日等外部變數，精準扣除
+                            No-show（放鴿子）人數，計算出最真實的「預期客流量」。</p>
+                        <div class="method-tags">
+                            <span class="method-tag">時間序列分析</span>
+                            <span class="method-tag">迴歸分析</span>
+                            <span class="method-tag">欄位：每週/每月 × 預約人數 × 外部因子</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h3>📉 每日預約人數趨勢（折線圖）</h3>
+                            <p>呈現每日預約總人數起伏，識別淡旺季規律</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="chart1Line" class="plotly-chart"></div>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h3>🌊 天氣對到店率影響（瀑布圖）</h3>
+                            <p>呈現「總預約 → 扣除 No-show → 預估實際到店」遞減過程</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="chart1Waterfall" class="plotly-chart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-card">
+                    <h3>📌 分析解讀</h3>
+                    <ul>
+                        <li><strong>週末高峰：</strong>週五、週六的預約人數明顯高於平日，餐廳應在週末前備足常用食材。</li>
+                        <li><strong>天氣影響：</strong>大雨天估計有 30% 的客人 No-show，預計取消多為小桌（2人）訂位。</li>
+                        <li><strong>採購建議：</strong>遇大雨天氣預報時，當日備料可縮減至 70%，避免食材浪費。</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===== INDICATOR 2 ===== -->
+            <section class="section" id="indicator2">
+                <div class="section-header">
+                    <div>
+                        <div class="indicator-badge badge-purple">指標二</div>
+                        <h2 class="section-title">👥 客群價值與消費潛力指標</h2>
+                        <p class="section-subtitle">Customer Value &amp; Upsell Potential</p>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">💡</div>
+                    <div class="insight-content">
+                        <h3>核心問題：來的這些人，口袋有多深？消費習慣是什麼？</h3>
+                        <p>本指標結合<strong>交叉分析</strong>與<strong>描述性統計</strong>，深度解析不同顧客標籤（紀念日、商務、慶生、一般）在高級食材加點行為上的差異，協助餐廳制定精準的菜單推薦策略。
+                        </p>
+                        <div class="method-tags">
+                            <span class="method-tag">交叉分析</span>
+                            <span class="method-tag">描述性統計</span>
+                            <span class="method-tag">欄位：顧客標籤 × 預約人數 × 歷史加點率</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-grid-2">
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h3>📊 各客群食材加點率（群組長條圖）</h3>
+                            <p>並排比較不同客群對和牛、松露的加點百分比</p>
+                        </div>
+                        <div class="chart-wrapper">
+                            <div id="chart2Grouped" class="plotly-chart"></div>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-card-header">
+                            <h3>🍩 訂位客群組成比例（甜甜圈圖）</h3>
+                            <p>呈現各顧客類別標籤在訂位中的組成比例</p>
+                        </div>
+                        <div class="chart-wrapper chart-wrapper-donut">
+                            <div id="chart2Donut" class="plotly-chart"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analysis-card">
+                    <h3>📌 分析解讀</h3>
+                    <ul>
+                        <li><strong>紀念日客群：</strong>和牛加點率高達 83%，是最高消費潛力族群，堪稱「明星客群」。</li>
+                        <li><strong>慶生客群：</strong>松露加點率超過 71%，且桌規模較大（平均 5.5 人），總消費額可觀。</li>
+                        <li><strong>商務宴請：</strong>加點率偏低，但預約人數多（4～8 人），決策以量取勝。</li>
+                        <li><strong>一般聚餐：</strong>加點率最低（和牛 13%），服務資源可彈性調配。</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- ===== INDICATOR 3 ===== -->
+            <section class="section" id="indicator3">
+                <div class="section-header">
+                    <div>
+                        <div class="indicator-badge badge-amber">指標三</div>
+                        <h2 class="section-title">🛒 智慧採購決策指標</h2>
+                        <p class="section-subtitle">Smart Procurement Decision</p>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">💡</div>
+                    <div class="insight-content">
+                        <h3>核心問題：我明天該向供應商叫多少貨？</h3>
+                        <p>這是後台（BOH）核心指標。透過<strong>期望值算法</strong>，將預期客流依各客群加點偏好，轉換為具體的食材採購份量建議，讓主廚一眼看出庫存是否充足。</p>
+                        <p class="formula-block">📐 公式：<strong>預約人數 × 報到機率 × 客群加點機率 = 預期消耗食材量</strong></p>
+                        <div class="method-tags">
+                            <span class="method-tag">期望值算法</span>
+                            <span class="method-tag">欄位：所有欄位綜合</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Procurement params -->
+                <div class="param-card">
+                    <h3>🔧 模擬採購參數設定</h3>
+                    <div class="param-grid">
+                        <div class="param-item">
+                            <label>現有和牛庫存（份）</label>
+                            <input type="number" id="wagyu-stock" value="20" min="0" max="100" />
+                        </div>
+                        <div class="param-item">
+                            <label>現有松露庫存（份）</label>
+                            <input type="number" id="truffle-stock" value="10" min="0" max="100" />
+                        </div>
+                        <div class="param-item">
+                            <label>天氣報到率設定</label>
+                            <select id="weather-rate">
+                                <option value="1.0">晴天（100%）</option>
+                                <option value="0.85">陰天（85%）</option>
+                                <option value="0.7" selected>大雨（70%）</option>
+                            </select>
+                        </div>
+                        <div class="param-item">
+                            <label>安全庫存緩衝（%）</label>
+                            <input type="number" id="safety-buffer" value="15" min="0" max="50" />
+                        </div>
+                    </div>
+                    <button class="btn-calc" id="calcProcurement">🧮 重新計算採購建議</button>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>📊 採購需求 vs 現有庫存（子彈圖）</h3>
+                        <p>Bar 顯示現有庫存量，指標線顯示模型預估需求量，紅線代表含安全緩衝需求量</p>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div id="chart3Bullet" class="plotly-chart"></div>
+                    </div>
+                </div>
+
+                <div class="procurement-result" id="procurementResult">
+                    <!-- Dynamically filled -->
+                </div>
+            </section>
+
+            <!-- ===== INDICATOR 4 ===== -->
+            <section class="section" id="indicator4">
+                <div class="section-header">
+                    <div>
+                        <div class="indicator-badge badge-red">指標四</div>
+                        <h2 class="section-title">🔥 庫存變現與引導指標</h2>
+                        <p class="section-subtitle">Inventory Monetization &amp; Upsell</p>
+                    </div>
+                </div>
+
+                <div class="insight-card">
+                    <div class="insight-icon">💡</div>
+                    <div class="insight-content">
+                        <h3>核心問題：庫存快過期了，我該叫服務生推銷給哪一桌？</h3>
+                        <p>這是前台（FOH）核心指標。透過<strong>條件機率</strong>與<strong>關聯規則</strong>，當大雨造成客流不如預期、高級食材面臨滯銷時，系統精準找出哪一類客群最容易接受推銷，讓服務生有效引導消費。
+                        </p>
+                        <div class="method-tags">
+                            <span class="method-tag">條件機率</span>
+                            <span class="method-tag">關聯規則</span>
+                            <span class="method-tag">欄位：顧客標籤 × 歷史加點率 × 即時庫存</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-header">
+                        <h3>🌡️ 客群 × 食材推銷接受度熱力圖</h3>
+                        <p>X 軸為食材，Y 軸為顧客標籤。顏色越深代表推銷接受度越高，是服務生的精準引導地圖</p>
+                    </div>
+                    <div class="chart-wrapper chart-wrapper-heatmap">
+                        <div id="chart4Heatmap" class="plotly-chart"></div>
+                    </div>
+                </div>
+
+                <div class="upsell-guide">
+                    <h3>🎯 今日推銷引導建議</h3>
+                    <div class="upsell-grid" id="upsellGrid">
+                        <!-- Dynamically filled -->
+                    </div>
+                </div>
+
+                <div class="analysis-card">
+                    <h3>📌 分析解讀</h3>
+                    <ul>
+                        <li><strong>和牛優先推銷：</strong>紀念日桌（83% 接受率）→ 慶生桌（62% 接受率），服務生應優先接觸這兩類客群。</li>
+                        <li><strong>松露優先推銷：</strong>慶生桌（71% 接受率）→ 紀念日桌（58% 接受率），慶生客對高端配料最感興趣。</li>
+                        <li><strong>商務與一般客群：</strong>加點機率偏低，不建議主動推銷高級食材，可推薦酒品或套餐升級。</li>
+                        <li><strong>大雨應急策略：</strong>當庫存超過 120% 預期消耗時，系統發出「推銷警示」，提醒外場主動引導高接受率客群。</li>
+                    </ul>
+                </div>
+            </section>
+
+        </div><!-- end page-content -->
+    </main>
+
+    <script src="main.js"></script>
+</body>
+
+</html>
